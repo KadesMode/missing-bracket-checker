@@ -90,6 +90,45 @@
       opacity: 1;
     }
 
+    /* Subtle neutral highlight for Likely Code / Syntax matches */
+    .syntax-mark {
+      position: relative;
+      background-color: #f3f4f6;
+      color: #4b5563;
+      border-bottom: 1.5px dashed #9ca3af;
+      border-radius: 3px;
+      padding: 0 3px;
+      font-weight: 400;
+      cursor: help;
+      transition: background-color 0.15s ease;
+    }
+    .syntax-mark:hover {
+      background-color: #e5e7eb;
+    }
+    .syntax-mark::after {
+      content: attr(data-category);
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #374151;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+      padding: 4px 10px;
+      border-radius: 4px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+      box-shadow: 0 4px 14px rgba(17, 24, 39, 0.18);
+      z-index: 30;
+    }
+    .syntax-mark:hover::after {
+      opacity: 1;
+    }
+
     /* Drag-over state for dropzone */
     .dropzone-active {
       border-color: #b91c1c !important;
@@ -211,11 +250,45 @@
         <div id="fixReplaceContainer" class="hidden bg-editorial-surface border border-editorial-border rounded-xl p-5 sm:p-6">
           <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
             <h2 class="text-[11px] font-semibold uppercase tracking-[0.18em] text-editorial-red">
-              Inline Fix &amp; Replace
+              Needs Fill-In — Fix &amp; Replace
             </h2>
-            <span class="text-xs text-editorial-muted">Type the real text and click Replace to update your draft instantly.</span>
+            <span class="text-xs text-editorial-muted">Replace with real text, or click <strong>Keep as-is</strong> if intentional.</span>
           </div>
           <div id="fixReplaceList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Reviewed / Kept as-is Panel (Collapsible) -->
+        <details id="keptContainer" class="hidden bg-white border border-editorial-border rounded-xl overflow-hidden">
+          <summary class="px-5 py-3 bg-editorial-surface cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-editorial-muted hover:text-editorial-ink">
+            <span>Reviewed / Kept as-is (<span id="keptCount">0</span>)</span>
+            <span class="text-[11px] text-editorial-muted">Click to expand or restore</span>
+          </summary>
+          <div class="p-4 sm:p-5 border-t border-editorial-border space-y-3">
+            <div id="keptList" class="flex flex-wrap gap-2"></div>
+            <div class="flex justify-end">
+              <button
+                type="button"
+                id="clearKeptBtn"
+                class="text-xs font-medium text-editorial-muted hover:text-editorial-red underline underline-offset-2 cursor-pointer"
+              >
+                Clear kept list
+              </button>
+            </div>
+          </div>
+        </details>
+
+        <!-- Separate Likely Code / Syntax (FYI) Panel -->
+        <div id="syntaxContainer" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+            <h2 class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-600">
+              Likely Code / Syntax (FYI)
+            </h2>
+            <span id="syntaxCountBadge" class="text-[11px] font-medium text-slate-500">0 notes</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-3.5">
+            Normal code or template syntax detected — review only if unexpected.
+          </p>
+          <div id="syntaxList" class="flex flex-wrap gap-2"></div>
         </div>
 
         <!-- Highlighted Preview -->
@@ -225,7 +298,8 @@
               Inline Highlighted Preview
             </span>
             <span class="text-[11px] text-editorial-muted">
-              Hover over any highlight to inspect category
+              <span class="inline-block w-2 h-2 rounded-sm bg-red-100 border border-red-400 align-middle mr-1"></span>Needs Fill-In
+              <span class="inline-block w-2 h-2 rounded-sm bg-slate-200 border border-dashed border-slate-400 align-middle ml-3 mr-1"></span>Code / Syntax
             </span>
           </div>
           <div
@@ -472,12 +546,36 @@
 
     // ---------- Pattern Definitions ----------
     const PATTERNS = [
-      { id: 'square', label: 'Square brackets', regex: /\[[^\]]{1,80}\]/g },
-      { id: 'curly', label: 'Curly braces', regex: /\{\{[^\}]{1,80}\}\}|\{[^\}\s][^\}]{0,60}\}/g },
-      { id: 'markers', label: 'TODO / TBD / FIXME', regex: /\b(?:TODO|TBD|FIXME|INSERT HERE|XXX)\b/gi },
-      { id: 'lorem', label: 'Lorem ipsum', regex: /\blorem ipsum(?:\s+dolor\s+sit\s+amet)?\b/gi },
-      { id: 'empty_attr', label: 'Empty href/src links', regex: /\b(?:href|src)\s*=\s*(?:"(?:\s*|#)"|'(?:\s*|#)')/gi }
+      { id: 'square', label: 'Square brackets', regex: /\[[^\]]{1,80}\]/g, defaultTier: 'fill' },
+      { id: 'double_curly', label: 'Double curly braces', regex: /\{\{[^\}]{1,80}\}\}/g, defaultTier: 'fill' },
+      { id: 'single_curly', label: 'Single curly braces', regex: /\{[^\}\s][^\}]{0,60}\}/g, defaultTier: 'syntax' },
+      { id: 'markers', label: 'TODO / TBD / FIXME', regex: /\b(?:TODO|TBD|FIXME|INSERT HERE|XXX)\b/gi, defaultTier: 'fill' },
+      { id: 'lorem', label: 'Lorem ipsum', regex: /\blorem ipsum(?:\s+dolor\s+sit\s+amet)?\b/gi, defaultTier: 'fill' },
+      { id: 'empty_attr', label: 'Empty href/src links', regex: /\b(?:href|src)\s*=\s*(?:"(?:\s*|#)"|'(?:\s*|#)')/gi, defaultTier: 'fill' }
     ];
+
+    // Session ignore list for "Keep as-is" tokens
+    const ignoredTokens = new Set();
+
+    // Detect whether a character index sits inside a code/style/script/pre/fence block
+    function isInsideCodeContext(text, index) {
+      const before = text.slice(0, index).toLowerCase();
+
+      const tags = [
+        ['<style', '</style'],
+        ['<script', '</script'],
+        ['<code', '</code'],
+        ['<pre', '</pre'],
+      ];
+      for (const [openTag, closeTag] of tags) {
+        const lastOpen = before.lastIndexOf(openTag);
+        const lastClose = before.lastIndexOf(closeTag);
+        if (lastOpen > lastClose) return true;
+      }
+
+      const fenceCount = (before.match(/```/g) || []).length;
+      return fenceCount % 2 === 1;
+    }
 
     const SAMPLE_TEXT = `Subject: Welcome to [Publication Name] — Issue #[Number]
 
@@ -514,6 +612,13 @@ FIXME: Confirm unsubscribe token {{unsubscribe_url}} (TBD)`;
     const statusBanner = document.getElementById('statusBanner');
     const fixReplaceContainer = document.getElementById('fixReplaceContainer');
     const fixReplaceList = document.getElementById('fixReplaceList');
+    const keptContainer = document.getElementById('keptContainer');
+    const keptCount = document.getElementById('keptCount');
+    const keptList = document.getElementById('keptList');
+    const clearKeptBtn = document.getElementById('clearKeptBtn');
+    const syntaxContainer = document.getElementById('syntaxContainer');
+    const syntaxCountBadge = document.getElementById('syntaxCountBadge');
+    const syntaxList = document.getElementById('syntaxList');
     const highlightedPreview = document.getElementById('highlightedPreview');
 
     function escapeHtml(str) {
@@ -541,7 +646,6 @@ FIXME: Confirm unsubscribe token {{unsubscribe_url}} (TBD)`;
       resultsSection.classList.remove('hidden');
 
       const rawMatches = [];
-      const uniqueMap = new Map(); // matchedText -> { category, count }
 
       PATTERNS.forEach((pattern) => {
         pattern.regex.lastIndex = 0;
@@ -552,11 +656,15 @@ FIXME: Confirm unsubscribe token {{unsubscribe_url}} (TBD)`;
             continue;
           }
           const matchedText = match[0];
+          const isCode = isInsideCodeContext(text, match.index);
+          const tier = (isCode || pattern.defaultTier === 'syntax') ? 'syntax' : 'fill';
+
           rawMatches.push({
             start: match.index,
             end: match.index + matchedText.length,
             text: matchedText,
             category: pattern.label,
+            tier,
           });
         }
       });
@@ -564,25 +672,46 @@ FIXME: Confirm unsubscribe token {{unsubscribe_url}} (TBD)`;
       // Sort and deduplicate overlapping spans
       rawMatches.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
       const cleanMatches = [];
+      const fillMap = new Map();
+      const syntaxMap = new Map();
       let lastEnd = 0;
+      let fillCount = 0;
+      let syntaxCount = 0;
+
       for (const m of rawMatches) {
         if (m.start >= lastEnd) {
-          cleanMatches.push(m);
           lastEnd = m.end;
-          if (!uniqueMap.has(m.text)) {
-            uniqueMap.set(m.text, { category: m.category, count: 1 });
+          const isIgnored = m.tier === 'fill' && ignoredTokens.has(m.text);
+          cleanMatches.push({ ...m, ignored: isIgnored });
+
+          if (m.tier === 'fill') {
+            if (!isIgnored) {
+              fillCount++;
+              if (!fillMap.has(m.text)) {
+                fillMap.set(m.text, { category: m.category, count: 1 });
+              } else {
+                fillMap.get(m.text).count++;
+              }
+            }
           } else {
-            uniqueMap.get(m.text).count++;
+            syntaxCount++;
+            if (!syntaxMap.has(m.text)) {
+              syntaxMap.set(m.text, { category: m.category, count: 1 });
+            } else {
+              syntaxMap.get(m.text).count++;
+            }
           }
         }
       }
 
-      const totalIssues = cleanMatches.length;
-
-      // Update Header Readiness Pill & Banner
-      if (totalIssues === 0) {
+      // Update Header Readiness Pill & Status Banner
+      if (fillCount === 0) {
         readinessBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border border-emerald-200 bg-emerald-50 text-emerald-700';
         readinessBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Ready to publish';
+
+        const syntaxNote = syntaxCount > 0
+          ? ` ${syntaxCount} likely code/syntax ${syntaxCount === 1 ? 'note' : 'notes'} shown below as FYI.`
+          : '';
 
         statusBanner.className = 'flex flex-wrap items-center justify-between gap-4 p-5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900';
         statusBanner.innerHTML = `
@@ -590,33 +719,33 @@ FIXME: Confirm unsubscribe token {{unsubscribe_url}} (TBD)`;
             <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white border border-emerald-200 text-emerald-700 font-semibold text-sm">✓</span>
             <div>
               <p class="font-semibold text-sm text-emerald-900">All Clear — Ready to Publish</p>
-              <p class="text-xs text-emerald-700">No unfilled brackets, placeholder tokens, or empty links detected.</p>
+              <p class="text-xs text-emerald-700">No unfilled placeholders left to fill in.${syntaxNote}</p>
             </div>
           </div>
-          <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-semibold uppercase tracking-wider">0 items left</span>
+          <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-semibold uppercase tracking-wider">0 to fill in</span>
         `;
         fixReplaceContainer.classList.add('hidden');
       } else {
         readinessBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border border-editorial-redBorder bg-editorial-redTint text-editorial-red';
-        readinessBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-editorial-red"></span> ${totalIssues} ${totalIssues === 1 ? 'item' : 'items'} left`;
+        readinessBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-editorial-red"></span> ${fillCount} ${fillCount === 1 ? 'spot' : 'spots'} to review`;
 
         statusBanner.className = 'flex flex-wrap items-center justify-between gap-4 p-5 rounded-xl border border-editorial-redBorder bg-editorial-redTint text-editorial-ink';
         statusBanner.innerHTML = `
           <div class="flex items-center gap-3.5">
-            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white border border-editorial-redBorder text-editorial-red font-serif text-lg font-bold">!</span>
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white border border-editorial-redBorder text-editorial-red font-serif text-lg font-bold">i</span>
             <div>
-              <p class="font-semibold text-sm text-editorial-ink">Found ${totalIssues} unfilled ${totalIssues === 1 ? 'item' : 'items'}</p>
-              <p class="text-xs text-editorial-muted">Use the Fix &amp; Replace boxes below to update your draft right in place.</p>
+              <p class="font-semibold text-sm text-editorial-ink">Needs Fill-In: ${fillCount} ${fillCount === 1 ? 'spot' : 'spots'} to review</p>
+              <p class="text-xs text-editorial-muted">Use the boxes below to replace placeholders, or click <strong>Keep as-is</strong> if intentional.</p>
             </div>
           </div>
-          <span class="px-3 py-1 rounded-full bg-editorial-red text-white text-[11px] font-semibold uppercase tracking-wider">${totalIssues} ${totalIssues === 1 ? 'issue' : 'issues'}</span>
+          <span class="px-3 py-1 rounded-full bg-editorial-red text-white text-[11px] font-semibold uppercase tracking-wider">${fillCount} ${fillCount === 1 ? 'spot' : 'spots'}</span>
         `;
 
         // Build Inline Fix & Replace Rows
         fixReplaceContainer.classList.remove('hidden');
         fixReplaceList.innerHTML = '';
 
-        uniqueMap.forEach((meta, token) => {
+        fillMap.forEach((meta, token) => {
           const row = document.createElement('div');
           row.className = 'flex flex-col sm:flex-row sm:items-center gap-2.5 p-3 bg-white border border-editorial-border rounded-lg';
 
@@ -628,7 +757,7 @@ FIXME: Confirm unsubscribe token {{unsubscribe_url}} (TBD)`;
           `;
 
           const inputCol = document.createElement('div');
-          inputCol.className = 'sm:w-7/12 flex items-center gap-2';
+          inputCol.className = 'sm:w-7/12 flex flex-wrap sm:flex-nowrap items-center gap-2';
 
           const replaceInput = document.createElement('input');
           replaceInput.type = 'text';
@@ -639,6 +768,11 @@ FIXME: Confirm unsubscribe token {{unsubscribe_url}} (TBD)`;
           replaceBtn.type = 'button';
           replaceBtn.textContent = 'Replace';
           replaceBtn.className = 'px-3.5 py-1.5 text-xs font-semibold text-white bg-editorial-red hover:bg-editorial-redHover rounded-md transition-colors cursor-pointer shrink-0';
+
+          const keepBtn = document.createElement('button');
+          keepBtn.type = 'button';
+          keepBtn.textContent = 'Keep as-is';
+          keepBtn.className = 'px-3 py-1.5 text-xs font-medium text-slate-600 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors cursor-pointer shrink-0';
 
           const applyReplacement = () => {
             const newValue = replaceInput.value;
@@ -653,13 +787,66 @@ FIXME: Confirm unsubscribe token {{unsubscribe_url}} (TBD)`;
               applyReplacement();
             }
           });
+          keepBtn.addEventListener('click', () => {
+            ignoredTokens.add(token);
+            runScan();
+          });
 
           inputCol.appendChild(replaceInput);
           inputCol.appendChild(replaceBtn);
+          inputCol.appendChild(keepBtn);
           row.appendChild(tokenCol);
           row.appendChild(inputCol);
           fixReplaceList.appendChild(row);
         });
+      }
+
+      // Render Reviewed / Kept as-is Panel
+      if (ignoredTokens.size > 0) {
+        keptContainer.classList.remove('hidden');
+        keptCount.textContent = ignoredTokens.size;
+        keptList.innerHTML = '';
+
+        ignoredTokens.forEach((token) => {
+          const pill = document.createElement('div');
+          pill.className = 'inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200 text-xs';
+
+          const label = document.createElement('span');
+          label.className = 'font-mono text-slate-700 break-all';
+          label.textContent = token;
+
+          const restoreBtn = document.createElement('button');
+          restoreBtn.type = 'button';
+          restoreBtn.textContent = 'Restore';
+          restoreBtn.className = 'text-[11px] font-medium text-editorial-red hover:text-editorial-redHover underline underline-offset-2 cursor-pointer shrink-0';
+          restoreBtn.addEventListener('click', () => {
+            ignoredTokens.delete(token);
+            runScan();
+          });
+
+          pill.appendChild(label);
+          pill.appendChild(restoreBtn);
+          keptList.appendChild(pill);
+        });
+      } else {
+        keptContainer.classList.add('hidden');
+      }
+
+      // Render Separate Likely Code / Syntax (FYI) Panel
+      if (syntaxCount > 0) {
+        syntaxContainer.classList.remove('hidden');
+        syntaxCountBadge.textContent = `${syntaxCount} ${syntaxCount === 1 ? 'note' : 'notes'}`;
+        syntaxList.innerHTML = '';
+
+        syntaxMap.forEach((meta, token) => {
+          const chip = document.createElement('span');
+          chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-xs font-mono text-slate-600 break-all';
+          chip.title = meta.category;
+          chip.innerHTML = `${escapeHtml(token)}${meta.count > 1 ? `<span class="font-sans text-[10px] text-slate-400">×${meta.count}</span>` : ''}`;
+          syntaxList.appendChild(chip);
+        });
+      } else {
+        syntaxContainer.classList.add('hidden');
       }
 
       // Build Inline Highlighted Preview
@@ -667,7 +854,13 @@ FIXME: Confirm unsubscribe token {{unsubscribe_url}} (TBD)`;
       let cursor = 0;
       for (const m of cleanMatches) {
         previewHtml += escapeHtml(text.slice(cursor, m.start));
-        previewHtml += `<mark class="highlight-mark" data-category="${escapeHtml(m.category)}">${escapeHtml(m.text)}</mark>`;
+        if (m.ignored) {
+          previewHtml += escapeHtml(m.text);
+        } else if (m.tier === 'fill') {
+          previewHtml += `<mark class="highlight-mark" data-category="${escapeHtml(m.category)}">${escapeHtml(m.text)}</mark>`;
+        } else {
+          previewHtml += `<mark class="syntax-mark" data-category="Likely Code / Syntax">${escapeHtml(m.text)}</mark>`;
+        }
         cursor = m.end;
       }
       previewHtml += escapeHtml(text.slice(cursor));
@@ -675,6 +868,11 @@ FIXME: Confirm unsubscribe token {{unsubscribe_url}} (TBD)`;
     }
 
     // ---------- Buttons ----------
+    clearKeptBtn.addEventListener('click', () => {
+      ignoredTokens.clear();
+      runScan();
+    });
+
     loadSampleBtn.addEventListener('click', () => {
       templateInput.value = SAMPLE_TEXT;
       runScan();
