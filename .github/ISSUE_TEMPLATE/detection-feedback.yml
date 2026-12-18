@@ -1,0 +1,35 @@
+name: Detection Feedback (Missed Bracket or False Positive)
+description: Report a placeholder The Missing Bracket missed, or valid copy it flagged by mistake.
+title: "[Feedback]: "
+labels: ["detection-rule", "triage"]
+body:
+  - type: dropdown
+    id: feedback-type
+    attributes:
+      label: Feedback Type
+      options:
+        - Missed unfilled bracket or template tag
+        - False positive (valid text or code flagged)
+        - Inline highlight or tab UI issue
+    validations:
+      required: true
+  - type: textarea
+    id: sample-snippet
+    attributes:
+      label: Sample Snippet (Redact Private Info)
+      description: Paste the short line or block where the issue occurred.
+      placeholder: "Hi [First Name], welcome to {{company_name}}."
+    validations:
+      required: true
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: Expected Result
+      description: Tell us whether it should have been flagged or ignored, and why.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser & Device
+      placeholder: "Safari on iPhone, Chrome on desktop, etc."
