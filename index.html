@@ -48,3 +48,585 @@
     }
 
     /* Header & Tabs */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 0;
+    }
+
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid rgba(201, 169, 110, 0.4);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 0.4rem 0.95rem;
+      border-radius: 4px;
+      font-family: "Inter", sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      color: var(--gold);
+      border-color: rgba(201, 169, 110, 0.45);
+      background: var(--gold-dim);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 3.5rem 0 2.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(2.4rem, 5vw, 3.5rem);
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.85rem;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.02rem;
+      max-width: 650px;
+    }
+
+    main {
+      flex: 1;
+      padding: 2.5rem 0 4rem;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* Checker Controls */
+    textarea {
+      width: 100%;
+      min-height: 230px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #0c0c0e;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 4px;
+      font-family: "Inter", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      border-radius: 4px;
+      font-family: "Inter", sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Results */
+    #results {
+      margin-top: 2rem;
+    }
+
+    .status-box {
+      padding: 1.25rem 1.4rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .status-box.ok {
+      border-color: rgba(126, 196, 156, 0.45);
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-weight: 400;
+    }
+
+    .status-box.issue {
+      border-color: rgba(224, 122, 122, 0.4);
+      background: var(--surface);
+    }
+
+    .issue-group {
+      margin-top: 1rem;
+    }
+
+    .issue-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+      display: block;
+    }
+
+    .tag {
+      display: inline-block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(224, 122, 122, 0.35);
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      margin: 0.2rem 0.35rem 0.2rem 0;
+    }
+
+    .preview-box {
+      margin-top: 1.5rem;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.15rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #dcd9d0;
+    }
+
+    mark.flag {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-bottom: 1px solid var(--danger);
+      padding: 0 3px;
+      border-radius: 2px;
+    }
+
+    /* Guide Styles */
+    h2 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 500;
+      font-size: 1.9rem;
+      color: var(--text);
+      margin-bottom: 0.6rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-intro {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-grid {
+      display: grid;
+      gap: 1.25rem;
+      margin-bottom: 3rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      border-radius: 6px;
+    }
+
+    .card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-title h3 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--gold);
+    }
+
+    .symbol {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      background: var(--gold-dim);
+      color: var(--gold);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+    }
+
+    .card p {
+      font-size: 0.94rem;
+      margin-bottom: 1rem;
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 620px) {
+      .compare {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .example {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      padding: 0.75rem 0.9rem;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      overflow-x: auto;
+    }
+
+    .example-label {
+      display: block;
+      font-family: "Inter", sans-serif;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 0.25rem;
+    }
+
+    .before .example-label { color: var(--danger); }
+    .after .example-label { color: var(--ok); }
+
+    .checklist {
+      list-style: none;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .checklist li {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.95rem 1.15rem;
+      border-radius: 6px;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      font-size: 0.94rem;
+    }
+
+    .checklist input[type="checkbox"] {
+      accent-color: var(--gold);
+      width: 16px;
+      height: 16px;
+      margin-top: 0.25rem;
+      cursor: pointer;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <span class="badge">Free Edition</span>
+      <nav class="tabs" aria-label="Primary">
+        <button class="tab-btn active" onclick="switchTab('checker', this)">Checker</button>
+        <button class="tab-btn" onclick="switchTab('guide', this)">The Guide</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Checker View -->
+    <section id="view-checker" class="view active">
+      <div class="hero">
+        <h1>The Missing Bracket</h1>
+        <p>Paste your newsletter draft, website copy, or raw HTML below to catch unfilled brackets, merge tags, draft markers, and empty links before you publish.</p>
+      </div>
+
+      <main>
+        <textarea id="input" placeholder="Paste your text, Markdown, or HTML here..."></textarea>
+        <div class="actions">
+          <button class="btn-primary" onclick="scanText()">Check Template</button>
+          <button class="btn-secondary" onclick="loadSample()">Load Sample</button>
+          <button class="btn-secondary" onclick="clearAll()">Clear</button>
+        </div>
+
+        <div id="results"></div>
+      </main>
+    </section>
+
+    <!-- Guide View -->
+    <section id="view-guide" class="view">
+      <div class="hero">
+        <h1>The Plain-English Guide</h1>
+        <p>You do not need to read code to catch a broken template. Here is what those leftover symbols mean and what to swap out before hitting publish.</p>
+      </div>
+
+      <main>
+        <h2>What to Look Out For</h2>
+        <p class="section-intro">Whenever you copy a newsletter, bio, contract, or website template, creators leave placeholders for your details. If even one stays behind, readers notice immediately.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <div class="card-title">
+              <h3>Square Brackets</h3>
+              <span class="symbol">[Insert Here]</span>
+            </div>
+            <p>The most common placeholder in templates and email drafts. Anything inside square brackets is usually an instruction meant only for you, not your reader.</p>
+            <div class="compare">
+              <div class="example before">
+                <span class="example-label">Before</span>
+                Book a call at [Your Link] before [Date].
+              </div>
+              <div class="example after">
+                <span class="example-label">After</span>
+                Book a call at yoursite.com/book before Friday.
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <h3>Curly Braces (Merge Tags)</h3>
+              <span class="symbol">{{first_name}}</span>
+            </div>
+            <p>Email platforms use curly braces to auto-fill a reader's name or link. If you see them in plain text without the software replacing them, the tag is broken or misspelled.</p>
+            <div class="compare">
+              <div class="example before">
+                <span class="example-label">Before</span>
+                Hi {{FirstName}}, welcome to {Company}!
+              </div>
+              <div class="example after">
+                <span class="example-label">After</span>
+                Hi there, welcome to our studio!
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <h3>Draft Markers &amp; Filler Text</h3>
+              <span class="symbol">TBD / Lorem ipsum</span>
+            </div>
+            <p>Writers leave short notes like <em>TBD</em>, <em>TODO</em>, <em>FIXME</em>, or Latin filler text when planning to finish a sentence later. Run one final sweep before posting.</p>
+            <div class="compare">
+              <div class="example before">
+                <span class="example-label">Before</span>
+                Doors open at TBD. Ticket link coming soon.
+              </div>
+              <div class="example after">
+                <span class="example-label">After</span>
+                Doors open at 7:00 PM. Tickets are live now.
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <h3>Dead or Empty Links</h3>
+              <span class="symbol">href="#"</span>
+            </div>
+            <p>If clicking a button jumps back to the top of the page, the link is still set to a placeholder symbol like <code>#</code> or left blank.</p>
+            <div class="compare">
+              <div class="example before">
+                <span class="example-label">Before</span>
+                &lt;a href="#"&gt;Read More&lt;/a&gt;
+              </div>
+              <div class="example after">
+                <span class="example-label">After</span>
+                &lt;a href="https://yoursite.com/post"&gt;Read More&lt;/a&gt;
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h2>Quick Pre-Publish Checklist</h2>
+        <p class="section-intro">Run through these five checks before pushing any page, newsletter, or client template live.</p>
+        <ul class="checklist">
+          <li>
+            <input type="checkbox" id="c1" />
+            <label for="c1"><strong>Paste your draft into the Checker tab</strong> to catch hidden brackets, braces, and leftover notes.</label>
+          </li>
+          <li>
+            <input type="checkbox" id="c2" />
+            <label for="c2"><strong>Click every button and link yourself</strong> on a live preview to confirm none lead to a dead page.</label>
+          </li>
+          <li>
+            <input type="checkbox" id="c3" />
+            <label for="c3"><strong>Check the year in your footer</strong> so an old copyright year does not slip through.</label>
+          </li>
+          <li>
+            <input type="checkbox" id="c4" />
+            <label for="c4"><strong>Read the first and last line out loud</strong>—most placeholder greetings and sign-offs hide there.</label>
+          </li>
+          <li>
+            <input type="checkbox" id="c5" />
+            <label for="c5"><strong>Send yourself one test email or check on your phone</strong> before sharing publicly.</label>
+          </li>
+        </ul>
+      </main>
+    </section>
+  </div>
+
+  <footer>
+    <div class="container">
+      Copyright &copy; 2026 KMCreative Brand
+    </div>
+  </footer>
+
+  <script>
+    const PATTERNS = [
+      { label: "Square brackets", regex: /\[[^\]]{1,60}\]/g },
+      { label: "Curly braces", regex: /\{\{?[^\}]{1,60}\}?\}/g },
+      { label: "Draft markers (TODO / TBD / FIXME)", regex: /\b(TODO|TBD|FIXME|XXX|INSERT HERE)\b/gi },
+      { label: "Placeholder text", regex: /lorem ipsum/gi },
+      { label: "Empty links or images", regex: /(href|src)=["'](#|)["']/gi }
+    ];
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-" + tabName).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function loadSample() {
+      document.getElementById("input").value =
+        "Hi [First Name],\n\n" +
+        "Welcome to {{company_name}}! We are thrilled to launch [Project Title] on TBD.\n\n" +
+        "<a href=\"#\">Read the full announcement</a>\n\n" +
+        "TODO: Add final speaker bio here. Lorem ipsum dolor sit amet.";
+      scanText();
+    }
+
+    function clearAll() {
+      document.getElementById("input").value = "";
+      document.getElementById("results").innerHTML = "";
+    }
+
+    function scanText() {
+      const text = document.getElementById("input").value;
+      const resultsDiv = document.getElementById("results");
+
+      if (!text.trim()) {
+        resultsDiv.innerHTML = `<div class="status-box">Paste some text, Markdown, or HTML above to run a check.</div>`;
+        return;
+      }
+
+      let totalFound = 0;
+      let groupsHtml = "";
+
+      PATTERNS.forEach(p => {
+        const matches = [...new Set(text.match(p.regex) || [])];
+        if (matches.length > 0) {
+          totalFound += matches.length;
+          groupsHtml += `<div class="issue-group">`;
+          groupsHtml += `<span class="issue-label">${p.label} (${matches.length})</span>`;
+          groupsHtml += matches.map(m => `<span class="tag">${escapeHtml(m)}</span>`).join("");
+          groupsHtml += `</div>`;
+        }
+      });
+
+      if (totalFound === 0) {
+        resultsDiv.innerHTML = `<div class="status-box ok">Clean! No obvious missing brackets or unfilled template parts found.</div>`;
+        return;
+      }
+
+      const combinedRegex = /\[[^\]]{1,60}\]|\{\{?[^\}]{1,60}\}?\}\b|\{\{?[^\}]{1,60}\}?\}\b|\b(?:TODO|TBD|FIXME|XXX|INSERT HERE)\b|lorem ipsum|(?:href|src)=["'](?:#|)["']/gi;
+      const highlighted = escapeHtml(text).replace(
+        /\[[^\]]{1,60}\]|\{\{?[^\}]{1,60}\}?\}\b|\{\{?[^\}]{1,60}\}?\}\B|\b(?:TODO|TBD|FIXME|XXX|INSERT HERE)\b|lorem ipsum|(?:href|src)=&quot;(?:#|)&quot;/gi,
+        match => `<mark class="flag">${match}</mark>`
+      );
+
+      resultsDiv.innerHTML =
+        `<div class="status-box issue">` +
+          `<strong>Found ${totalFound} potential unfilled item(s)</strong>` +
+          groupsHtml +
+          `<div class="preview-box">${highlighted}</div>` +
+        `</div>`;
+    }
+  </script>
+</body>
+</html>
